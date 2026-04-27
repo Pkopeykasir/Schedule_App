@@ -16,9 +16,26 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   DateTime selectedDay = DateTime.now();
   DateTime focusedDay = DateTime.now();
+  CalendarFormat calendarFormat = CalendarFormat.month;
 
   List<Task> getTasksForDay(DateTime day) {
     return storage.getTasksByDate(day);
+  }
+
+  Future<void> pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: selectedDay,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2030),
+    );
+
+    if (picked != null) {
+      setState(() {
+        selectedDay = picked;
+        focusedDay = picked;
+      });
+    }
   }
 
   void refresh() {
@@ -30,7 +47,34 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final dayTasks = storage.getTasksByDate(selectedDay);
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Календарь")),
+      appBar: AppBar(
+        title: InkWell(
+          onTap: pickDate, // Выбор даты при нажатии по строке
+          borderRadius: BorderRadius.circular(8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                "${selectedDay.day}.${selectedDay.month}.${selectedDay.year}",
+              ),
+              const SizedBox(width: 8),
+              const Icon(Icons.arrow_drop_down),
+            ],
+          ),
+        ),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.today),
+            onPressed: () { // Возвращение к сегодняшней дате при нажатии на иконку
+              setState(() {
+                selectedDay = DateTime.now();
+                focusedDay = DateTime.now();
+              });
+            },
+          ),
+        ],
+      ),
 
       body: Column(
         children: [
@@ -39,6 +83,20 @@ class _CalendarScreenState extends State<CalendarScreen> {
             firstDay: DateTime.utc(2020),
             lastDay: DateTime.utc(2030),
             focusedDay: focusedDay,
+
+            calendarFormat: calendarFormat,
+
+            onFormatChanged: (format) {
+              setState(() {
+                calendarFormat = format;
+              });
+            },
+
+            availableCalendarFormats: const {
+              CalendarFormat.month: 'Месяц',
+              CalendarFormat.twoWeeks: '2 недели',
+              CalendarFormat.week: 'Неделя',
+            },
 
             selectedDayPredicate: (day) =>
                 isSameDay(selectedDay, day),
@@ -82,7 +140,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           },
                         ),
 
-                        onTap: () async {
+                        onTap: () async { // Редактирование задачи по нажатию 
                           final result = await Navigator.push(
                             context,
                             MaterialPageRoute(
