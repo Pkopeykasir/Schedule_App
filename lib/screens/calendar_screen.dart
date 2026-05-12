@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
+import 'package:intl/intl.dart';
 import '../models/task.dart';
 import '../services/storage_service.dart';
 import 'task_edit_screen.dart';
@@ -13,6 +14,14 @@ class CalendarScreen extends StatefulWidget {
 
 class _CalendarScreenState extends State<CalendarScreen> {
   final storage = StorageService();
+
+  String formatTime(DateTime dateTime) {
+    return DateFormat('HH:mm').format(dateTime);
+  }
+
+  String formatDate(DateTime dateTime) {
+    return DateFormat('d MMMM yyyy', 'ru_RU').format(dateTime);
+  }
 
   DateTime selectedDay = DateTime.now();
   DateTime focusedDay = DateTime.now();
@@ -55,7 +64,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                "${selectedDay.day}.${selectedDay.month}.${selectedDay.year}",
+                DateFormat('d MMMM yyyy','ru_RU',).format(selectedDay),
               ),
               const SizedBox(width: 8),
               const Icon(Icons.arrow_drop_down),
@@ -80,6 +89,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         children: [
           // Календарь
           TableCalendar(
+            locale: 'ru_RU',
             firstDay: DateTime.utc(2020),
             lastDay: DateTime.utc(2030),
             focusedDay: focusedDay,
