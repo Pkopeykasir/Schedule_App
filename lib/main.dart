@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:shedule_app/screens/completed_screen.dart';
 import 'models/task.dart';
 import 'screens/home_screen.dart';
 import 'screens/calendar_screen.dart';
@@ -48,6 +49,7 @@ class _RootScreenState extends State<RootScreen> {
   final pages = const [
     HomeScreen(),
     CalendarScreen(),
+    CompletedScreen(),
   ];
 
   @override
@@ -72,6 +74,10 @@ class _RootScreenState extends State<RootScreen> {
           BottomNavigationBarItem(
             icon: Icon(Icons.calendar_month),
             label: "Календарь",
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.check_circle),
+            label: "Завершённые",
           ),
         ],
       ),
