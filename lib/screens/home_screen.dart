@@ -13,6 +13,19 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final storage = StorageService();
 
+  Color getPriorityColor(Priority priority) {
+    switch (priority) {
+      case Priority.low:
+        return Colors.green;
+
+      case Priority.medium:
+        return Colors.orange;
+
+      case Priority.high:
+        return Colors.red;
+    }
+  }
+
   List<Task> get todayTasks {
     final now = DateTime.now();
     return storage.getTasksByDate(now);
@@ -36,7 +49,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final completed = tasks.where((t) => t.isDone).length;
 
     return Scaffold(
-      appBar: AppBar(title: Text("Мой день")),
+      appBar: AppBar(title: Text("Сегодня")),
       body: Column(
         children: [
           // Статистика
@@ -44,7 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: EdgeInsets.all(16),
             child: Column(
               children: [
-                Text("Задач сегодня: ${todayTasks.length}"),
+                Text("Сегодняшние задачи: ${todayTasks.length}"),
                 Text("Выполнено: $completed"),
               ],
             ),
@@ -58,7 +71,24 @@ class _HomeScreenState extends State<HomeScreen> {
                 final task = tasks[index];
 
                 return ListTile(
-                  title: Text(task.title),
+                  title: Row(
+                    children: [
+                      Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: getPriorityColor(task.priority),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+
+                      const SizedBox(width: 10),
+
+                      Expanded(
+                        child: Text(task.title),
+                      ),
+                    ],
+                  ),
                   subtitle: Text(task.dateTime.toString()),
                   
                   leading: Checkbox(

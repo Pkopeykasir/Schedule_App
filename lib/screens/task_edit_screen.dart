@@ -24,6 +24,32 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
   Priority selectedPriority = Priority.medium;
   bool isRepeating = false;
 
+  String getPriorityName(Priority priority) {
+    switch (priority) {
+      case Priority.low:
+        return 'Низкий';
+
+      case Priority.medium:
+        return 'Средний';
+
+      case Priority.high:
+        return 'Высокий';
+    }
+  }
+
+  Color getPriorityColor(Priority priority) {
+    switch (priority) {
+      case Priority.low:
+        return Colors.green;
+
+      case Priority.medium:
+        return Colors.orange;
+
+      case Priority.high:
+        return Colors.red;
+    }
+  }
+
   void pickDateTime() async {
     final date = await showDatePicker(
       context: context,
@@ -100,7 +126,7 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.task == null ? "Новая задача" : "Редактировать"),
+        title: Text(widget.task == null ? "Новая задача" : "Редактирование"),
       ),
       body: Padding(
         padding: EdgeInsets.all(16),
@@ -135,7 +161,18 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
               items: Priority.values.map((priority) {
                 return DropdownMenuItem(
                   value: priority,
-                  child: Text(priority.name),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 6,
+                        backgroundColor: getPriorityColor(priority),
+                      ),
+
+                      const SizedBox(width: 10),
+
+                      Text(getPriorityName(priority)),
+                    ],
+                  ),
                 );
               }).toList(),
               onChanged: (value) {
