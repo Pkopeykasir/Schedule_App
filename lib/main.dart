@@ -6,6 +6,7 @@ import 'package:shedule_app/screens/completed_screen.dart';
 import 'models/task.dart';
 import 'screens/home_screen.dart';
 import 'screens/calendar_screen.dart';
+import 'services/notification_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,6 +19,8 @@ void main() async {
   Hive.registerAdapter(PriorityAdapter());
 
   await Hive.openBox<Task>('tasks');
+
+  await NotificationService.instance.init();
   
   runApp(MyApp());
 }

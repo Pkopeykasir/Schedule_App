@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../models/task.dart';
 import 'package:uuid/uuid.dart';
+import '../utils/date_formatter.dart';
+import '../services/notification_service.dart';
 
 class TaskEditScreen extends StatefulWidget {
   final Task? task;
@@ -53,7 +55,7 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
   void pickDateTime() async {
     final date = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
+      initialDate: selectedDateTime ?? DateTime.now(),
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
     );
@@ -97,29 +99,48 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
     }
   }
 
-  void saveTask() {
-    if (_titleController.text.isEmpty || selectedDateTime == null) {
+  Future<void> saveTask() async {
+    if (_titleController.text.trim().isEmpty || selectedDateTime == null) {
       return;
     }
 
     final task = Task(
       id: widget.task?.id ?? Uuid().v4(), // Сохранение id при редактировании
-      title: _titleController.text,
+      title: _titleController.text.trim(),
       dateTime: selectedDateTime!,
       priority: selectedPriority,
-      description: _descriptionController.text,
+      description: _descriptionController.text.trim(),
       isRepeating: isRepeating,
       isDone: widget.task?.isDone ?? false,
     );
+
+    if (task.dateTime.isAfter(DateTime.now())) {
+      await NotificationService.instance.scheduleNotification(
+        id: task.hashCode,
+        title: 'Напоминание',
+        body: task.title,
+        scheduledDate: task.dateTime,
+      );
+    }
 
     Navigator.pop(context, task);
   }
 
   String formatDateTime() {
-    if (selectedDateTime == null) return "Выбрать дату и время";
+    if (selectedDateTime == null) {
+      return "Выбрать дату и время";
+    }
+    return DateFormatter.formatDateTime(
+      selectedDateTime!,
+    );
+  }
 
-    return "${selectedDateTime!.day}.${selectedDateTime!.month.toString().padLeft(2,'0')}"
-      "${selectedDateTime!.hour.toString().padLeft(2,'0')}:${selectedDateTime!.minute.toString().padLeft(2,'0')}";
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _descriptionController.dispose();
+
+    super.dispose();
   }
 
   @override
@@ -134,6 +155,7 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
           children: [
             // Название
             TextField(
+              autofocus: true,
               controller: _titleController,
               decoration: InputDecoration(
                 labelText: "Название задачи",
@@ -141,15 +163,16 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
               ),
             ),
 
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
 
             // Дата и время
-            ElevatedButton(
+            OutlinedButton.icon(
               onPressed: pickDateTime,
-              child: Text(formatDateTime()),
+              icon: const Icon(Icons.calendar_month),
+              label: Text(formatDateTime()),
             ),
 
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
 
             // Выбор приоритета
             DropdownButtonFormField<Priority>(
@@ -182,7 +205,7 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
               },
             ),
 
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
 
             // Описание
             TextField(
@@ -194,7 +217,7 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
               ),
             ),
 
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
 
             // Повторение задачи
             SwitchListTile(
@@ -207,7 +230,7 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
               },
             ),
 
-            SizedBox(height: 24),
+            const SizedBox(height: 24),
 
             // Кнопка сохранения
             ElevatedButton(

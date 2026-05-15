@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import '../models/task.dart';
 import '../services/storage_service.dart';
 import 'task_edit_screen.dart';
+import '../widgets/task_tile.dart';
+import '../widgets/empty_state.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -14,14 +16,6 @@ class CalendarScreen extends StatefulWidget {
 
 class _CalendarScreenState extends State<CalendarScreen> {
   final storage = StorageService();
-
-  String formatTime(DateTime dateTime) {
-    return DateFormat('HH:mm').format(dateTime);
-  }
-
-  String formatDate(DateTime dateTime) {
-    return DateFormat('d MMMM yyyy', 'ru_RU').format(dateTime);
-  }
 
   DateTime selectedDay = DateTime.now();
   DateTime focusedDay = DateTime.now();
@@ -128,34 +122,31 @@ class _CalendarScreenState extends State<CalendarScreen> {
           // Список задач
           Expanded(
             child: dayTasks.isEmpty
-                ? const Center(
-                    child: Text("Нет задач на этот день"),
+                ? const EmptyState(
+                    text: "Нет задач на выбранную дату",
+                    icon: Icons.calendar_month,
                   )
                 : ListView.builder(
                     itemCount: dayTasks.length,
                     itemBuilder: (context, index) {
                       final task = dayTasks[index];
 
-                      return ListTile(
-                        title: Text(task.title),
-                        subtitle: Text(task.dateTime.toString()),
+                      return TaskTile(
+                        task: task,
 
-                        leading: Checkbox(
-                          value: task.isDone,
-                          onChanged: (_) {
-                            setState(() {
-                              task.isDone = !task.isDone;
-                              storage.updateTask(task);
-                            });
-                          },
-                        ),
+                        onToggle: () {
+                          setState(() {
+                            task.isDone = !task.isDone;
+                            storage.updateTask(task);
+                          });
+                        },
 
-                        onTap: () async { // Редактирование задачи по нажатию 
+                        onTap: () async {
                           final result = await Navigator.push(
                             context,
                             MaterialPageRoute(
                               builder: (_) =>
-                                  TaskEditScreen(task: task),
+                                TaskEditScreen(task: task),
                             ),
                           );
 
@@ -163,6 +154,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             if (result is Task) {
                               storage.updateTask(result);
                             }
+
                             refresh();
                           }
                         },

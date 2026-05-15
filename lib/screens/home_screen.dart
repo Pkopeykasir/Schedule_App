@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../models/task.dart';
 import 'task_edit_screen.dart';
 import '../services/storage_service.dart';
+import '../widgets/task_tile.dart';
+import '../widgets/empty_state.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -12,19 +14,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final storage = StorageService();
-
-  Color getPriorityColor(Priority priority) {
-    switch (priority) {
-      case Priority.low:
-        return Colors.green;
-
-      case Priority.medium:
-        return Colors.orange;
-
-      case Priority.high:
-        return Colors.red;
-    }
-  }
 
   List<Task> get todayTasks {
     final now = DateTime.now();
@@ -65,61 +54,45 @@ class _HomeScreenState extends State<HomeScreen> {
 
           // Список задач
           Expanded(
-            child: ListView.builder(
-              itemCount: tasks.length,
-              itemBuilder: (context, index) {
-                final task = tasks[index];
+            child: tasks.isEmpty
+              ? const EmptyState(
+                  text: "Нет задач на сегодня",
+                  icon: Icons.task_alt,
+                )
+              : ListView.builder(
+                  itemCount: tasks.length,
+                  itemBuilder: (context, index) {
+                    final task = tasks[index];
 
-                return ListTile(
-                  title: Row(
-                    children: [
-                      Container(
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          color: getPriorityColor(task.priority),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
+                    return TaskTile(
+                      task: task,
 
-                      const SizedBox(width: 10),
+                      onToggle: () {
+                        toggleTask(task);
+                      },
 
-                      Expanded(
-                        child: Text(task.title),
-                      ),
-                    ],
-                  ),
-                  subtitle: Text(task.dateTime.toString()),
-                  
-                  leading: Checkbox(
-                    value: task.isDone,
-                    onChanged: (_) => toggleTask(task),
-                  ),
+                      onTap: () async {
+                        final result = await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => TaskEditScreen(
+                              task: task,
+                            ),
+                          ),
+                        );
 
-                  onTap: () async {
-                    final result = await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => TaskEditScreen(task: task),
-                      ),
+                        if (result != null) {
+                          if (result is Task) {
+                            storage.updateTask(result);
+                          }
+
+                          refresh();
+                        }
+                      },
                     );
-
-                    if (result != null) {
-                      if (result is Task) {
-                        // Редактирование
-                        storage.updateTask(result);
-                      } else if (result is Map && result["action"] == "delete") {
-                        // Удаление
-                        storage.deleteTask(result["taskId"]);
-                      }
-
-                      refresh();
-                    }
                   },
-                );
-              },
-            ),
-          ),
+                ),
+            )
         ],
       ),
 

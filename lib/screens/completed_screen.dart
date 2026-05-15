@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../models/task.dart';
 import '../services/storage_service.dart';
+import '../widgets/task_tile.dart';
+import '../widgets/empty_state.dart';
 
 class CompletedScreen extends StatefulWidget {
   const CompletedScreen({super.key});
@@ -35,8 +37,9 @@ class _CompletedScreenState extends State<CompletedScreen> {
       ),
 
       body: tasks.isEmpty
-          ? const Center(
-              child: Text("Нет завершённых задач"),
+          ? const EmptyState(
+              text: "Архив пуст",
+              icon: Icons.archive_outlined,
             )
           : ListView.builder( // Создание списка завершённых задач
               itemCount: tasks.length,
@@ -62,25 +65,15 @@ class _CompletedScreenState extends State<CompletedScreen> {
                     ),
                   ),
 
-                  child: ListTile( 
-                    title: Text(
-                      task.title,
-                      style: const TextStyle(
-                        decoration: TextDecoration.lineThrough,
-                      ),
-                    ),
+                  child: TaskTile(
+                    task: task,
 
-                    subtitle: Text( 
-                      task.dateTime.toString(),
-                    ),
+                    onToggle: () {
+                      restoreTask(task);
+                    },
 
-                    leading: Checkbox( // Восстановление задачи при нажатии на галочку
-                      value: true,
-                      onChanged: (_) {
-                        restoreTask(task);
-                      },
-                    ),
-                  ),
+                    onTap: () {},
+                  )
                 );
               },
             ),
