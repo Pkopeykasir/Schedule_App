@@ -3,6 +3,7 @@ import '../models/task.dart';
 import 'package:uuid/uuid.dart';
 import '../utils/date_formatter.dart';
 import '../services/notification_service.dart';
+import '../services/settings_service.dart';
 
 class TaskEditScreen extends StatefulWidget {
   final Task? task;
@@ -114,7 +115,10 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
       isDone: widget.task?.isDone ?? false,
     );
 
-    if (task.dateTime.isAfter(DateTime.now())) {
+    final notificationsEnabled =
+      await SettingsService.notificationsEnabled();
+
+    if (notificationsEnabled && task.dateTime.isAfter(DateTime.now())) {
       await NotificationService.instance.scheduleNotification(
         id: task.hashCode,
         title: 'Напоминание',

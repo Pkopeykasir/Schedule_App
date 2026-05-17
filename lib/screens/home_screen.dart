@@ -4,6 +4,7 @@ import 'task_edit_screen.dart';
 import '../services/storage_service.dart';
 import '../widgets/task_tile.dart';
 import '../widgets/empty_state.dart';
+import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -38,7 +39,24 @@ class _HomeScreenState extends State<HomeScreen> {
     final completed = tasks.where((t) => t.isDone).length;
 
     return Scaffold(
-      appBar: AppBar(title: Text("Сегодня")),
+      appBar: AppBar(
+        title: const Text("Сегодня"),
+
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings_outlined),
+
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const SettingsScreen(),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
       body: Column(
         children: [
           // Статистика
